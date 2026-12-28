@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="灵敏度">
+<title>和平精英 · 专属灵敏度生成器</title>
+<style>
+  :root{
+    --bg:#14161a; --card:#1e2128; --card2:#262a33; --line:#343945;
+    --txt:#e8eaed; --sub:#9aa0ac; --accent:#ff8a3d; --accent2:#ffc24b;
+    --green:#3ecf8e; --red:#ff6b6b; --blue:#5aa9ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.55; padding:24px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{margin-bottom:22px}
+  header h1{font-size:26px;letter-spacing:1px}
+  header h1 span{color:var(--accent)}
+  header p{color:var(--sub);margin-top:6px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:8px;height:16px;border-radius:4px;background:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .field label{display:block;font-size:13px;color:var(--sub);margin-bottom:8px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{
+    background:var(--card2);color:var(--sub);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#1a1208;font-weight:700}
+  .seg button:not(.on):hover{color:var(--txt);border-color:var(--sub)}
+  .seg button small{display:block;font-size:10px;color:var(--sub);font-weight:400;margin-top:2px}
+  .seg button.on small{color:#1a1208}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .btn{
+    border:none;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .btn-primary{background:var(--accent);color:#1a1208}
+  .btn-ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn:hover{opacity:.9}
+  .step-pick{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:13px}
+  .imp-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .imp-row .lab{flex:1 1 180px;font-size:14px}
+  .imp-fields{display:flex;gap:16px;flex-wrap:wrap}
+  .imp-field{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+  .imp-field input{width:66px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;font-size:14px}
+  .imp-field input:focus{border-color:var(--accent);outline:none}
+  .imp-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th{font-size:12px;color:var(--sub);font-weight:600;padding:0 10px;text-align:center}
+  th.lab,td.lab{text-align:left}
+  td{background:var(--card2);padding:10px}
+  tr td:first-child{border-radius:12px 0 0 12px}
+  tr td:last-child{border-radius:0 12px 12px 0}
+  .lab{font-size:14px}
+  .lab small{display:block;color:var(--sub);font-size:11px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .val{font-size:18px;font-weight:800;min-width:58px;text-align:center}
+  .val.gyro{color:var(--blue)}
+  .stepper{display:flex;gap:6px}
+  .stepper button{
+    width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);cursor:pointer;font-size:15px;line-height:1;
+  }
+  .stepper button:hover{border-color:var(--accent);color:var(--accent)}
+  .feedback{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+  .fb{font-size:11px;border-radius:8px;padding:4px 8px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--sub)}
+  .fb.ads{color:var(--blue);border-color:#2b4a6e}
+  .fb.cam{color:var(--green);border-color:#2c5a46}
+  .fb:hover{filter:brightness(1.2)}
+  .group-title{font-size:13px;color:var(--accent2);margin:18px 0 4px;font-weight:700}
+  .tips{font-size:13px;color:var(--sub)}
+  .tips li{margin:8px 0 8px 18px}
+  .tips b{color:var(--txt)}
+  .note{background:#2a2318;border:1px solid #4a3a22;border-radius:12px;padding:12px 14px;font-size:13px;color:#e6c98a;margin-top:12px}
+  .copybox{background:#0f1114;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;white-space:pre-wrap;font-size:13px;color:var(--txt);display:none}
+  .copybox.show{display:block}
+  .hide{display:none}
+  @media(max-width:640px){
+    .val{font-size:15px}
+    td{padding:8px 6px}
+    th{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>和平精英 · <span>专属灵敏度</span>生成器</h1>
+    <p>选好你的设备、手法和手感倾向，自动出一套基准参数；再到特训岛按手感逐项加减，得到真正属于你的灵敏度。</p>
+  </header>
+
+  <!-- 调校方法 -->
+  <div class="card">
+    <h2>特训岛校准流程</h2>
+    <ul class="tips">
+      <li><b>固定基准：</b>全局灵敏度设为<b>高</b>（晕 3D 再降中，别设低）；纯手搓把陀螺仪<b>关闭</b>；<b>帧率尽量开到设备上限</b>（90/120 帧），低帧画面发拖，灵敏度再准也会觉得不跟手。</li>
+      <li><b>压枪测试：</b>拿满配 M416 / M762，20 米固定靶连打三个弹匣。枪口一直上飘压不住 → 开火灵敏度往上加；准星被拉到靶心以下 → 往下减。</li>
+      <li><b>跟枪测试：</b>打移动靶。准星跟不上人、发闷 → 镜头灵敏度往上加；一滑就飞过目标 → 往下减。</li>
+      <li><b>逐个倍镜调：</b>先调红点/全息，再 2 倍、3 倍、4 倍；高倍镜只做远距离点射，宁稳勿快。</li>
+      <li><b>每次只动 2~3 个点</b>，打完一个弹匣再判断，不要一次大调。</li>
+    </ul>
+    <div class="note">提示：别人的灵敏度只能当起点。屏幕尺寸、手指滑动幅度、贴膜和出汗情况都会影响手感，务必以特训岛实测结果为准。</div>
+  </div>
+
+  <!-- 参数选择 -->
+  <div class="card">
+    <h2>第一步 · 填写你的情况</h2>
+    <div class="grid">
+      <div class="field">
+        <label>设备尺寸（手机 / 平板）</label>
+        <div class="seg" data-key="size">
+          <button data-v="phone_s">小屏手机 ≤6.1"</button>
+          <button data-v="phone">常规手机 6.2~6.7"</button>
+          <button data-v="phone_l">大屏手机/折叠 6.8~7.2"</button>
+          <button data-v="s8">8 寸小平板</button>
+          <button data-v="m11" class="on">10~11 寸平板</button>
+          <button data-v="l13">12.9 寸+ 平板</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>压枪跟枪方式</label>
+        <div class="seg" data-key="mode">
+          <button data-v="hand" class="on">纯手搓</button>
+          <button data-v="half">半陀螺仪</button>
+          <button data-v="full">全陀螺仪</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>操作手数</label>
+        <div class="seg" data-key="fingers">
+          <button data-v="2">二指</button>
+          <button data-v="34">三/四指</button>
+          <button data-v="5" class="on">五指+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>手感倾向</label>
+        <div class="seg" data-key="feel">
+          <button data-v="stable">偏稳压枪</button>
+          <button data-v="normal" class="on">适中</button>
+          <button data-v="agile">偏跟手</button>
+          <button data-v="fast">偏快灵动</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>每次微调步进</label>
+        <div class="seg" data-key="step">
+          <button data-v="1">1</button>
+          <button data-v="2" class="on">2</button>
+          <button data-v="5">5</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>游戏帧率（越高越跟手）</label>
+        <div class="seg" data-key="fps">
+          <button data-v="30">30 帧</button>
+          <button data-v="60">60 帧</button>
+          <button data-v="90" class="on">90 帧</button>
+          <button data-v="120">120 帧</button>
+          <button data-v="144">144 帧高刷</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结果 + 手感微调 -->
+  <div class="card">
+    <h2>灵敏度数值 · 逐项微调</h2>
+    <div class="toolbar">
+      <button class="btn btn-primary" id="copyBtn">复制全套数值</button>
+      <button class="btn btn-ghost" id="importBtn">导入当前灵敏度</button>
+      <button class="btn btn-ghost" id="resetBtn">重置微调</button>
+      <span class="step-pick">蓝色＝开火灵敏度（压枪）；绿色＝镜头灵敏度（跟枪）；↑ 加、↓ 减</span>
+    </div>
+    <div class="toolbar">
+      <div class="field" style="max-width:360px">
+        <label>整体手感（作用于全部倍镜）</label>
+        <div class="seg" data-key="overall">
+          <button data-v="slow">偏慢、转不动</button>
+          <button data-v="ok" class="on">正常</button>
+          <button data-v="fast">偏快、压不住</button>
+        </div>
+      </div>
+    </div>
+    <div id="importPanel" class="hide"></div>
+    <div id="tableWrap"></div>
+    <div class="copybox" id="copyBox"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== 基准数据（10~11 寸 / 纯手搓 / 五指 / 适中）=====
+const SCOPES = [
+  {key:'tpp', label:'第三人称不开镜', sub:'腰射转视角'},
+  {key:'fpp', label:'第一人称不开镜', sub:'FPP 腰射'},
+  {key:'red', label:'红点/全息/机瞄/侧面镜', sub:'近距离刚枪'},
+  {key:'2x',  label:'2 倍镜', sub:'近中距'},
+  {key:'3x',  label:'3 倍镜', sub:'中距'},
+  {key:'4x',  label:'4 倍镜/VSS', sub:'中远距'},
+  {key:'6x',  label:'6 倍镜', sub:'远距点射'},
+  {key:'8x',  label:'8 倍镜', sub:'狙击远点'}
+];
+const BASE_CAMERA = {tpp:115,fpp:110,red:45,'2x':36,'3x':28,'4x':22,'6x':15,'8x':10};
+const BASE_ADS    = {tpp:110,fpp:105,red:48,'2x':38,'3x':30,'4x':24,'6x':18,'8x':12};
+const BASE_GYRO_H  = {tpp:150,fpp:140,red:130,'2x':100,'3x':80,'4x':60,'6x':35,'8x':25};
+const BASE_FREE    = {tpp:140,fpp:130};
+
+const state = {
+  size:'m11', mode:'hand', fingers:'5', feel:'normal', step:2, fps:'90', overall:'ok',
+  override: {} // {key:{camera:n, ads:n, gyro:n}}
+};
+
+const SIZE_F  = {phone_s:1.12, phone:1.08, phone_l:1.05, s8:1.06, m11:1.0, l13:0.95};
+const SIZE_NAME = {phone_s:'小屏手机 ≤6.1"', phone:'常规手机 6.2~6.7"', phone_l:'大屏手机/折叠 6.8~7.2"', s8:'8寸小平板', m11:'10~11寸平板', l13:'12.9寸+平板'};
+const FEEL_F  = {stable:0.93, normal:1.0, agile:1.06, fast:1.12};
+const FING_F  = {'2':1.0, '34':1.03, '5':1.05};
+const FPS_F   = {'30':0.95, '60':0.98, '90':1.0, '120':1.02, '144':1.03};
+const HIGH = ['6x','8x']; // 高倍镜对折手感/手数加成
+
+function clamp(v){ return Math.max(5, Math.min(300, Math.round(v))); }
+
+function factor(key, col){
+  let f = SIZE_F[state.size];
+  // 手感加成
+  let feel = FEEL_F[state.feel];
+  let fing = FING_F[state.fingers];
+  if(HIGH.includes(key)){ feel = 1 + (feel-1)/2; fing = 1 + (fing-1)/2; }
+  f *= feel * fing;
+  // 帧率越低画面越拖，基准略收；高帧可略灵动
+  f *= FPS_F[state.fps] || 1;
+  return f;
+}
+
+function rawValue(key, col){
+  const ov = state.override[key];
+  if(ov && ov[col] != null) return ov[col];
+  let base;
+  if(col==='camera') base = BASE_CAMERA[key];
+  else if(col==='ads') base = BASE_ADS[key];
+  else if(col==='gyro'){
+    base = BASE_GYRO_H[key];
+    if(state.mode==='full') base = Math.round(base*1.3);
+  }
+  return clamp(base * factor(key, col));
+}
+
+function setOverride(key, col, delta){
+  const cur = rawValue(key, col);
+  const next = clamp(cur + delta);
+  if(!state.override[key]) state.override[key] = {};
+  state.override[key][col] = next;
+  render();
+}
+
+function freeValue(key){
+  let f = SIZE_F[state.size] * FEEL_F[state.feel];
+  return clamp(BASE_FREE[key] * f);
+}
+
+// ===== 渲染 =====
+function esc(s){ return s.replace(/"/g,'&quot;'); }
+
+function render(){
+  const wrap = document.getElementById('tableWrap');
+  const useGyro = state.mode !== 'hand';
+  let html = '';
+
+  // 自由镜头
+  html += '<div class="group-title">自由镜头灵敏度（小眼睛转视角）</div>';
+  html += '<table><thead><tr><th class="lab">项目</th><th>数值</th></tr></thead><tbody>';
+  html += `<tr><td class="lab">第三人称人物/载具自由镜头</td><td class="cell"><div class="val">${freeValue('tpp')}%</div></td></tr>`;
+  html += `<tr><td class="lab">第一人称自由镜头</td><td class="cell"><div class="val">${freeValue('fpp')}%</div></td></tr>`;
+  html += '</tbody></table>';
+
+  // 主表
+  const cols = useGyro ? ['camera','ads','gyro'] : ['camera','ads'];
+  html += '<div class="group-title">战斗灵敏度</div>';
+  html += '<table><thead><tr>';
+  html += '<th class="lab">倍镜 / 场景</th>';
+  html += '<th>镜头灵敏度</th>';
+  html += '<th>开火镜头灵敏度</th>';
+  if(useGyro) html += '<th>陀螺仪灵敏度</th>';
+  html += '<th>手感反馈</th>';
+  html += '</tr></thead><tbody>';
+
+  SCOPES.forEach(s=>{
+    html += '<tr>';
+    html += `<td class="lab">${s.label}<small>${s.sub}</small></td>`;
+    cols.forEach(col=>{
+      const v = rawValue(s.key, col);
+      const cls = col==='gyro' ? 'val gyro' : 'val';
+      html += `<td><div class="cell">
+        <div class="${cls}">${v}%</div>
+        <div class="stepper">
+          <button onclick="setOverride('${s.key}','${col}',-${state.step})">−</button>
+          <button onclick="setOverride('${s.key}','${col}',${state.step})">＋</button>
+        </div>
+      </div></td>`;
+    });
+    // 反馈按钮
+    html += `<td><div class="feedback">
+      <button class="fb ads" onclick="setOverride('${s.key}','ads',${state.step})">压不住↑</button>
+      <button class="fb ads" onclick="setOverride('${s.key}','ads',-${state.step})">压过头↓</button>
+      <button class="fb cam" onclick="setOverride('${s.key}','camera',${state.step})">跟不上↑</button>
+      <button class="fb cam" onclick="setOverride('${s.key}','camera',-${state.step})">滑过头↓</button>
+    </div></td>`;
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+// ===== 复制文本 =====
+function buildText(){
+  const useGyro = state.mode !== 'hand';
+  const modeName = {hand:'纯手搓', half:'半陀螺仪', full:'全陀螺仪'}[state.mode];
+  const lines = [];
+  lines.push(`和平精英专属灵敏度（${modeName} · ${SIZE_NAME[state.size]||'10~11寸平板'}）`);
+  lines.push('');
+  lines.push('【自由镜头灵敏度】');
+  lines.push(`第三人称人物/载具自由镜头：${freeValue('tpp')}%`);
+  lines.push(`第一人称自由镜头：${freeValue('fpp')}%`);
+  lines.push('');
+  lines.push('【镜头灵敏度】');
+  SCOPES.forEach(s=> lines.push(`${s.label}：${rawValue(s.key,'camera')}%`));
+  lines.push('');
+  lines.push('【开火镜头灵敏度】');
+  SCOPES.forEach(s=> lines.push(`${s.label}：${rawValue(s.key,'ads')}%`));
+  if(useGyro){
+    lines.push('');
+    lines.push('【陀螺仪灵敏度】');
+    SCOPES.forEach(s=> lines.push(`${s.label}：${rawValue(s.key,'gyro')}%`));
+  }
+  return lines.join('\n');
+}
+
+document.getElementById('copyBtn').addEventListener('click', async ()=>{
+  const text = buildText();
+  const box = document.getElementById('copyBox');
+  box.textContent = text;
+  box.classList.add('show');
+  try{
+    await navigator.clipboard.writeText(text);
+    document.getElementById('copyBtn').textContent = '已复制 ✓';
+    setTimeout(()=>document.getElementById('copyBtn').textContent='复制全套数值', 1500);
+  }catch(e){
+    // 剪贴板不可用时降级选中
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  state.override = {};
+  render();
+  document.getElementById('copyBox').classList.remove('show');
+});
+
+// ===== 导入当前灵敏度 =====
+const importPanel = document.getElementById('importPanel');
+const COL_NAME = {camera:'镜头', ads:'开火', gyro:'陀螺仪'};
+
+function renderImport(){
+  const useGyro = state.mode !== 'hand';
+  const cols = useGyro ? ['camera','ads','gyro'] : ['camera','ads'];
+  let html = '<div class="group-title">把游戏里现在用的数值填进来（留空保持不变）</div>';
+  SCOPES.forEach(s=>{
+    html += `<div class="imp-row"><div class="lab">${s.label}</div><div class="imp-fields">`;
+    cols.forEach(col=>{
+      html += `<label class="imp-field">${COL_NAME[col]}<input type="number" min="5" max="300" data-scope="${s.key}" data-col="${col}" value="${rawValue(s.key,col)}"></label>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `<div class="imp-actions">
+    <button class="btn btn-primary" id="impConfirm">确认导入</button>
+    <button class="btn btn-ghost" id="impClear">清空导入 · 回到基准</button>
+    <span class="step-pick">导入后会以这些数值为起点，再做诊断和微调</span>
+  </div>`;
+  importPanel.innerHTML = html;
+  document.getElementById('impConfirm').addEventListener('click', confirmImport);
+  document.getElementById('impClear').addEventListener('click', ()=>{
+    state.override = {};
+    render();
+    renderImport();
+  });
+}
+
+function confirmImport(){
+  importPanel.querySelectorAll('input').forEach(inp=>{
+    const v = parseInt(inp.value,10);
+    if(isNaN(v)) return; // 留空保持原值
+    const k = inp.dataset.scope, c = inp.dataset.col;
+    if(!state.override[k]) state.override[k] = {};
+    state.override[k][c] = clamp(v);
+  });
+  render();
+  importPanel.classList.add('hide');
+}
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const hidden = importPanel.classList.toggle('hide');
+  if(!hidden) renderImport();
+});
+
+// ===== 整体手感：作用于全部倍镜的批量微调 =====
+function applyOverall(){
+  const step = state.step;
+  const useGyro = state.mode !== 'hand';
+  const dir = state.overall==='slow' ? 1 : state.overall==='fast' ? -1 : 0;
+  if(!dir) return;
+  SCOPES.forEach(s=>{
+    if(!state.override[s.key]) state.override[s.key] = {};
+    state.override[s.key].camera = clamp(rawValue(s.key,'camera') + dir*step);
+    state.override[s.key].ads    = clamp(rawValue(s.key,'ads')    + dir*step);
+    if(useGyro) state.override[s.key].gyro = clamp(rawValue(s.key,'gyro') + dir*step);
+  });
+  render();
+}
+
+// ===== 分段选择绑定 =====
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    const key = seg.dataset.key;
+    state[key] = btn.dataset.v;
+    seg.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    if(key==='step') state.step = parseInt(btn.dataset.v,10);
+    if(key==='overall'){ applyOverall(); return; }
+    render();
+  });
+});
+
+render();
+
+// 注册 Service Worker（PWA 离线缓存；非安全上下文下静默忽略）
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
